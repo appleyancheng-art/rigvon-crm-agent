@@ -135,7 +135,7 @@
 {"module":"quotes","id":"<报价ID>","format":"pdf","showUnitPrice":false,"showOriginalPrice":false,"showFinalTotal":true,"showItemSubtotal":false,"showRoomSubtotal":false,"showDiscount":false,"showFeeBreakdown":false,"showInternalCalculation":false}
 ```
 
-Excel 将 format 改为 excel。showOriginalPrice 包括产品标价、标价合计及整单折扣前设备金额；showFinalTotal 包括已设置折扣、服务费和调整后的最终金额；showItemSubtotal 是销售单价乘数量；showRoomSubtotal 是房间设备小计；showDiscount 显示产品折扣和整单优惠；showFeeBreakdown 显示服务费、计费基数及调整。按用户选择独立传 true/false，即使不显示最终金额也可显示房间小计。只需清单时全部金额及内部核算字段设 false。
+Excel 将 format 改为 excel。showOriginalPrice 在 PDF 仅显示费用总览原价汇总，在 Excel 包括产品标价列与原价汇总；showFinalTotal 包括已设置折扣、服务费和调整后的最终金额；showItemSubtotal 是销售单价乘数量；showRoomSubtotal 是房间设备小计；showDiscount 在 PDF 仅显示费用总览的实际优惠，在 Excel 保留产品折扣和整单优惠；showFeeBreakdown 显示服务费、计费基数及调整。按用户选择独立传 true/false，即使不显示最终金额也可显示房间小计。只需清单时全部金额及内部核算字段设 false。
 
 showUnitPrice、showBrand、showProductIntroduction、showCustomer、showCompany 继续有效。未勾选的结构化价格不会藏在 Excel 单元格或公式里。内部核算独立包含成本、销售和毛利，只有用户明确需要内部文件时才启用，仍需成本权限。旧 onlyFinalTotal:true 展开为只显示折后总额，返回保存值时采用独立字段。
 
@@ -150,3 +150,14 @@ MCP 示例（其他显示字段按用户选择）：
 {"module":"quotes","id":"实际报价ID","format":"pdf","showSystemIntroduction":false,"showInternalCalculation":false}
 ```
 省略 `showSystemIntroduction` 时默认 true。合同附带报价使用同名字段存于 `saveContractAction.form.payload.attachmentQuoteExportOptions`，保存后才更新附件；省略字段保留已存选择。导出签名 URL 已绑定显示参数，额外查询参数不能覆盖。
+
+## 报价 PDF 优惠集中展示（Skill 1.19.1 / MCP 1.14.1）
+
+PDF 设备明细下方不再显示“标价”或逐项折扣，包括默认的 100%。`showOriginalPrice` 仅控制费用总览的产品标价合计与整单折扣前设备金额；两者相同时只列一次。`showDiscount` 仅在“每一份投入。清清楚楚。”费用总览列出实际设备优惠合计和整单折扣；没有实际优惠则不显示对应行。设备优惠合计为产品标价合计减去设备销售金额，按 CRM 已保存金额及逐项分币舍入计算，包含直接调整销售单价产生的优惠，不把各项折扣百分比相加。整单折扣另外按整单规则列出。计算结果、销售单价、设备合价与房间小计的独立开关不变。
+
+Excel 保留原有产品标价及折扣列。合同报价附件使用相同 PDF 规则，但合同下载读取已保存的附件快照；已有合同需按用户意图重新保存后更新附件，不能为验证而自动重存业务合同。已有 Token 继续使用，更新完整 Skill 并刷新工具；`crm_capabilities` 应返回 `1.14.1`。
+
+示例：保留单价和合价，在费用总览显示优惠但不显示原价汇总：
+```json
+{"module":"quotes","id":"实际报价ID","format":"pdf","showOriginalPrice":false,"showDiscount":true,"showUnitPrice":true,"showItemSubtotal":true,"showInternalCalculation":false}
+```

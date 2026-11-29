@@ -112,7 +112,7 @@ MCP 认证由已配置连接器自动携带，不要求模型读取已有明文�
 
 ## 报价显示选项（Skill 1.17.0 / MCP 1.12.0）
 
-报价 `crm_export_link` 使用独立布尔字段：`showUnitPrice` 单价、`showOriginalPrice` 标价及原设备总额、`showFinalTotal` 折后总额、`showItemSubtotal` 设备合价、`showRoomSubtotal` 房间小计、`showDiscount` 折扣信息、`showFeeBreakdown` 服务费和调整明细。true 显示，false 不写入导出；选项互不禁用。品牌、简介、客户、公司字段仍可分别选择。Excel 的 `showInternalCalculation` 控制内部成本和毛利，客户用途必须 false，成本权限仍生效。API 省略字段保持原有默认 true；网页客户导出初始不勾内部核算。
+报价 `crm_export_link` 使用独立布尔字段：`showUnitPrice` 单价、`showOriginalPrice` 原价汇总（Excel 还含标价列）、`showFinalTotal` 折后总额、`showItemSubtotal` 设备合价、`showRoomSubtotal` 房间小计、`showDiscount` 折扣信息、`showFeeBreakdown` 服务费和调整明细。true 显示，false 不写入导出；选项互不禁用。品牌、简介、客户、公司字段仍可分别选择。Excel 的 `showInternalCalculation` 控制内部成本和毛利，客户用途必须 false，成本权限仍生效。API 省略字段保持原有默认 true；网页客户导出初始不勾内部核算。
 
 旧 `onlyFinalTotal:true` 仅作兼容，展开为只开 showFinalTotal、关闭其余金额和内部核算；新请求请传独立选项。合同通过 `saveContractAction` 的 `form.payload.attachmentQuoteExportOptions` 保存相同选项，省略字段保留旧值，保存时重建附件快照。合同下载使用快照，不能追加 URL 参数改写。个人/企业合同的乙方收款资料随类型选择；横竖版沿用同套字体、色彩、封面图片。详见 [报价指南](references/quoting.md) 与 [业务流程](references/workflows.md)。
 
@@ -127,3 +127,9 @@ MCP 认证由已配置连接器自动携带，不要求模型读取已有明文�
 `crm_export_link(module="contracts", id, format="docx")` 导出可编辑竖版合同正文，不带报价/方案；PDF 的横竖版及附件规则保持原有设置。付款、保修、金额备注和按实际数量结算条款在 PDF 与 Word 中一致。内部备注不导出。
 
 报价 PDF 新增 `showSystemIntroduction`，默认 true；false 按章节省略清单前的封面、Apple Home/KNX、品牌、灯光介绍及服务流程，直接从费用总览开始。页数随配置变化，不按固定十页裁剪。与产品明细中的 `showProductIntroduction` 相互独立；Excel 不适用。合同报价附件通过 `attachmentQuoteExportOptions.showSystemIntroduction` 保存，须保存合同更新快照。详见报价指南与业务流程。
+
+## 报价 PDF 优惠集中展示（Skill 1.19.1 / MCP 1.14.1）
+
+PDF 设备明细下方不再显示“标价”或逐项折扣，包括默认的 100%。`showOriginalPrice` 仅控制费用总览的产品标价合计与整单折扣前设备金额；两者相同时只列一次。`showDiscount` 仅在“每一份投入。清清楚楚。”费用总览列出实际设备优惠合计和整单折扣；没有实际优惠则不显示对应行。设备优惠合计为产品标价合计减去设备销售金额，按 CRM 已保存金额及逐项分币舍入计算，包含直接调整销售单价产生的优惠，不把各项折扣百分比相加。整单折扣另外按整单规则列出。计算结果、销售单价、设备合价与房间小计的独立开关不变。
+
+Excel 保留原有产品标价及折扣列。合同报价附件使用相同 PDF 规则，但合同下载读取已保存的附件快照；已有合同需按用户意图重新保存后更新附件，不能为验证而自动重存业务合同。已有 Token 继续使用，更新完整 Skill 并刷新工具；`crm_capabilities` 应返回 `1.14.1`。

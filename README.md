@@ -100,8 +100,14 @@ CRM 同步优化字段级 AI 来源、手机列表、深色显示与系统保存
 
 更新 Skill 并刷新 MCP 工具；现有 Token 继续使用。调用 crm_capabilities 核对 1.13.0，再调用 crm_describe_operation(saveContractAction) 检查 systemWarrantyYears。
 
-## 当前版本 Skill v1.19.0 / MCP v1.14.0（2026-11-28）
+## 历史版本 Skill v1.19.0 / MCP v1.14.0（2026-11-28）
 
 合同支持两笔或三笔付款，三笔固定 50%/40%/10%，尾款为调试完成后默认 3 个工作日内，可修改天数；PDF 与 Word 同步。新增可编辑合同 Word 正文导出，附件仍只随 PDF 合并。报价与合同报价附件新增显示系统介绍页开关，取消后从费用总览开始，按章节省略而非固定裁剪十页。
 
 复用已有连接和 Token。更新完整 Skill 并刷新 MCP 工具，用 `crm_capabilities` 核对 1.14.0；`crm_describe_operation(saveContractAction)` 核对付款字段和附件介绍页选项。Word 使用 `crm_export_link` 的 `format:"docx"`，仅合同支持。
+
+## 当前版本 Skill v1.19.1 / MCP v1.14.1（2026-11-29）
+
+报价 PDF 的设备下方不再重复标价或折扣；实际设备优惠合计与整单折扣集中到费用总览，没有优惠不显示对应行。原价相同时不重复汇总，金额计算与独立开关不变。合同报价附件重新保存后采用同样规则；Excel 保留原有列。详见报价指南。
+
+复用已有连接和 Token。更新完整 Skill 并刷新 MCP 工具，用 `crm_capabilities` 核对 1.14.1，再查看 `crm_export_link` 的 showOriginalPrice/showDiscount 描述；不需要为接入验证修改业务报价或合同。
