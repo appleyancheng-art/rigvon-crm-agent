@@ -106,8 +106,14 @@ CRM 同步优化字段级 AI 来源、手机列表、深色显示与系统保存
 
 复用已有连接和 Token。更新完整 Skill 并刷新 MCP 工具，用 `crm_capabilities` 核对 1.14.0；`crm_describe_operation(saveContractAction)` 核对付款字段和附件介绍页选项。Word 使用 `crm_export_link` 的 `format:"docx"`，仅合同支持。
 
-## 当前版本 Skill v1.19.1 / MCP v1.14.1（2026-11-29）
+## Skill v1.19.1 / MCP v1.14.1（2026-11-29）
 
 报价 PDF 的设备下方不再重复标价或折扣；实际设备优惠合计与整单折扣集中到费用总览，没有优惠不显示对应行。原价相同时不重复汇总，金额计算与独立开关不变。合同报价附件重新保存后采用同样规则；Excel 保留原有列。详见报价指南。
 
 复用已有连接和 Token。更新完整 Skill 并刷新 MCP 工具，用 `crm_capabilities` 核对 1.14.1，再查看 `crm_export_link` 的 showOriginalPrice/showDiscount 描述；不需要为接入验证修改业务报价或合同。
+
+## 当前版本 Skill v1.19.2 / MCP v1.14.2（2026-11-29）
+
+慢网文件下载支持 `Range` 与强 `ETag` 校验。续传携带原 `ETag` 的 `If-Range`；仅当返回 `206`、相同 `ETag` 且 `Content-Range` 起点等于已接收字节数时追加。返回 `200` 表示完整文件，必须丢弃旧片段重新保存，避免混合不同版本。完成后校验总长度；`ETag` 为 `"sha256-…"` 时可校验完整文件 SHA-256。PDF、Word 和 Excel 的打包信息已稳定化，不因重新导出时间而变化。正文业务日期不受影响。
+
+签名下载链接继续最多有效 15 分钟，每段请求仍重新检查权限；过期或权限错误时先核对原因，需新链接时再次调用 `crm_export_link`。不要改动链接参数，不需要读取、重置或额外提供连接器 Token。复用现有连接，更新完整 Skill 并刷新工具，用 `crm_capabilities` 核对 `1.14.2`。仅实际保存完整文件后才报告下载完成。
