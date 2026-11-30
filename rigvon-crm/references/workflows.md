@@ -261,3 +261,44 @@ Option 拖拽时保留原点位，副本预览随鼠标移动；松手仅新增�
 PDF 设备明细下方不再显示“标价”或逐项折扣，包括默认的 100%。`showOriginalPrice` 仅控制费用总览的产品标价合计与整单折扣前设备金额；两者相同时只列一次。`showDiscount` 仅在“每一份投入。清清楚楚。”费用总览列出实际设备优惠合计和整单折扣；没有实际优惠则不显示对应行。设备优惠合计为产品标价合计减去设备销售金额，按 CRM 已保存金额及逐项分币舍入计算，包含直接调整销售单价产生的优惠，不把各项折扣百分比相加。整单折扣另外按整单规则列出。计算结果、销售单价、设备合价与房间小计的独立开关不变。
 
 Excel 保留原有产品标价及折扣列。合同报价附件使用相同 PDF 规则，但合同下载读取已保存的附件快照；已有合同需按用户意图重新保存后更新附件，不能为验证而自动重存业务合同。已有 Token 继续使用，更新完整 Skill 并刷新工具；`crm_capabilities` 应返回 `1.14.1`。
+
+## 核算单新建与保存（Skill 1.19.3 / MCP 1.14.3，取代旧的笼统 save 指引）
+
+`saveInstallationCalculationAction` 只保存已有核算单。`id:""`、`null` 或省略均拒绝，返回 `issues[].path="id"` 和新建入口指引；不要通过更换品类、角色或金额类型反复尝试新建。
+
+1. 新建前搜索 `installation-fees`，确认没有已经成功创建的同项目单据；关联台账时先取得真实 `historicalSaleId`。describe `createInstallationCalculationAction` 和 `saveInstallationCalculationAction`，读取 `standardItems`、`standardCommissions`，不要猜品类标识或角色。
+2. **关联台账**：prepare `createInstallationCalculationAction`，input 为 `{"form":{"mode":"linked","historicalSaleId":"<销售台账ID>"}}`。表头从台账读取；已有关联核算时返回已有地址，不重复创建。不能给此新建操作传核算单 id。
+3. **临时核算**：prepare 新建操作，示例 input：
+
+```json
+{"form":{"mode":"temporary","projectNameSnapshot":"项目核算示例","customerNameSnapshot":"示例客户","calculationDate":"2026-11-30","contractAmount":"20000","hardwareCost":"7933.2","rebate":"0","notes":""}}
+```
+
+日期采用用户给定的核算日期；示例日期不能照搬。新建不传 items/commissions/status。execute 成功会自动生成 8 个标准品类（初始数量 0）和 7 个标准角色；从 `result.records` 找 module 为 `installation-fees` 的 ID，若返回已有单据地址则取该地址中的真实 ID，然后回读确认，不自行构造 ID。
+
+4. `crm_get_record(module="installation-fees",id)` 取得最新 version，prepare `saveInstallationCalculationAction`：
+
+```json
+{
+  "operation":"saveInstallationCalculationAction",
+  "input":{"id":"<核算单ID>","form":{"payload":{
+    "items":[
+      {"productType":"射灯","quantity":40},
+      {"productType":"灯带","quantity":16.7},
+      {"productType":"轨道","quantity":18.4},
+      {"productType":"开关","quantity":7},
+      {"productType":"浴霸","quantity":0},
+      {"productType":"网络设备","quantity":4},
+      {"productType":"监控设备","quantity":0},
+      {"productType":"传感器","quantity":4}
+    ]
+  }}},
+  "preconditions":[{"module":"installation-fees","id":"<核算单ID>","version":"<最新version>"}],
+  "requestKey":"<本次保存唯一键>",
+  "reason":"按用户确认的品类数量保存核算"
+}
+```
+
+5. READY 后 execute，再回读每项数量和 computedTotals。上述金额、无返点及默认提成下，安装费 984.50 元、毛利 11,082.30 元、按各角色分别舍入到分的提成合计 2,216.47 元。不能把台账中手填的“安装预估 985”当作核算公式结果。新建和保存是两次操作；第二步失败时保留新建 ID，修正后更新同一单，不重复新建。CONFIRMED 须按用户意图显式设置。
+
+标准顺序：射灯、灯带、轨道、开关、浴霸、网络设备、监控设备、传感器；角色为项目来源、展厅接待、商务洽谈、方案设计、图纸深化、施工对接、安装调试售后。优先使用 describe 返回的当前规则。局部保存按 id/productType/role/sortOrder 匹配，空数组保留；quantity 可传数字或数字字符串、最多 3 位小数，rate 为 0–1 比例。未知或重复品类／角色、固定单价不一致会返回具体 path 与期望值；若是已有单据本身缺少标准明细，停止覆盖并反馈，不自动补造历史数据。
