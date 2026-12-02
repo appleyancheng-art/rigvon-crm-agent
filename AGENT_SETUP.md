@@ -26,7 +26,7 @@
 
 ## 3. 自动写入连接配置
 
-固定地址：`https://crm.rigvon.cn/api/mcp`；传输：Streamable HTTP；认证：`Authorization: Bearer <Token>`（Bearer 后一个半角空格）。不是 OAuth，不调用 OAuth login，不填写 OAuth 客户端 ID/Secret。
+固定地址：`https://crm.rigvon.cn:8443/api/mcp`；传输：Streamable HTTP；认证：`Authorization: Bearer <Token>`（Bearer 后一个半角空格）。不是 OAuth，不调用 OAuth login，不填写 OAuth 客户端 ID/Secret。
 
 凭据存放和各宿主的适配规则见 [连接说明](rigvon-crm/references/connection.md)。优先使用能够实际绑定 Header 的客户端凭据存储。若没有可用绑定、但支持用户私有配置，可将用户本次提供的 Token 写入该配置，限制为当前用户可读写。不要把 Token 写入仓库、Skill、共享项目配置、URL、日志、命令行参数或回复。可以说明存放位置，不能展示内容；不要声称能清除平台已经保存的聊天记录。
 
@@ -35,7 +35,7 @@
 先检查实际安装版本的 `codex mcp add --help`。若实际运行客户端已能读取 `RIGVON_CRM_TOKEN`，可用：
 
 ```sh
-codex mcp add rigvon-crm --url https://crm.rigvon.cn/api/mcp --bearer-token-env-var RIGVON_CRM_TOKEN
+codex mcp add rigvon-crm --url https://crm.rigvon.cn:8443/api/mcp --bearer-token-env-var RIGVON_CRM_TOKEN
 ```
 
 这条命令只保存变量名，不提供 Token。另一个终端临时 export 的变量不代表桌面客户端可读。若用户通过对话提供 Token，而当前宿主没有可绑定的密钥存储或可靠启动环境，使用该版本支持的 `http_headers.Authorization` 写入用户私有 `~/.codex/config.toml`（或客户端实际配置位置），保留其他配置，将文件权限设为当前用户可读写。模板见 examples/codex.toml；两种认证方案选一种，不让失效环境变量遮蔽新的 Header。读写用结构化解析，真实 Token 不放入 shell 命令行参数；检查命令可能输出 Header，必须在展示前脱敏。
@@ -59,6 +59,8 @@ codex mcp add rigvon-crm --url https://crm.rigvon.cn/api/mcp --bearer-token-env-
 分别报告：Skill 版本/commit/安装路径/发现状态，MCP 连接器名称、实际调用结果与助手名称，仍需用户操作。Skill 已安装但 MCP 未通，或 MCP 已通但 Skill 未加载，要分别说明。
 
 ## 已接入 Agent 的更新
+
+2026-12-02：正式地址迁为 `https://crm.rigvon.cn:8443/api/mcp`。只更新现有连接的 URL 并保留认证配置；不要重建连接或重置 Token。实际调用验证通过后再使用业务操作。
 
 复用现有连接及有效 Token，更新完整 Skill 即可，不重复创建连接、不重置 Token、不启用已停用助手。下载与业务操作沿用现有授权。仅在实际需要时刷新工具；更新后实际调用 crm_capabilities 并按 manifest 核对版本。没有旧能力记录就不声称比较过能力差异。
 

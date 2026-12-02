@@ -1,6 +1,6 @@
 {
   "name": "rigvon-crm-agent",
-  "version": "1.19.3",
+  "version": "1.19.4",
   "repository": "https://github.com/Appleyancheng-art/rigvon-crm-agent",
   "setup": "AGENT_SETUP.md",
   "skill": {
@@ -17,7 +17,7 @@
   "mcp": {
     "name": "rigvon-crm",
     "transport": "streamable-http",
-    "url": "https://crm.rigvon.cn/api/mcp",
+    "url": "https://crm.rigvon.cn:8443/api/mcp",
     "authentication": "bearer",
     "tokenEnvironmentVariable": "RIGVON_CRM_TOKEN",
     "protocolVersions": [
@@ -39,7 +39,7 @@
     "checkReturnedAgent": true,
     "skillVerifiedSeparately": true
   },
-  "updatedAt": "2026-11-30",
+  "updatedAt": "2026-12-02",
   "capabilityVersion": "1.14.3",
   "onboarding": {
     "mode": "instructions-then-token",

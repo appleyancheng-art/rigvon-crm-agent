@@ -1,6 +1,6 @@
 # 连接与凭据
 
-MCP 地址：`https://crm.rigvon.cn/api/mcp`。传输：Streamable HTTP。认证：`Authorization: Bearer <CRM Token>`，Bearer 后为一个半角空格。当前不是 OAuth 服务，不填写 OAuth 客户端 ID/Secret。
+MCP 地址：`https://crm.rigvon.cn:8443/api/mcp`。传输：Streamable HTTP。认证：`Authorization: Bearer <CRM Token>`，Bearer 后为一个半角空格。当前不是 OAuth 服务，不填写 OAuth 客户端 ID/Secret。
 
 ## 先准备，再提供 Token
 
@@ -18,7 +18,7 @@ MCP 地址：`https://crm.rigvon.cn/api/mcp`。传输：Streamable HTTP。认证
 
 1. 打开“连接应用 / Connect apps”，检查“你的插件”中的已有 CRM 连接。可用则复用，避免同名或重复连接。
 2. 新连接使用“添加自定义连接器 / Add a custom connector”。名称可用“睿光 CRM”，类型选择“远程 HTTPS / Remote HTTPS”。
-3. 服务器 URL 填 `https://crm.rigvon.cn/api/mcp`。
+3. 服务器 URL 填 `https://crm.rigvon.cn:8443/api/mcp`。
 4. HTTP 标头的“键”填 `Authorization`，“值”填 `Bearer ` 加最新 CRM Token。Agent 有配置能力时自动填写；平台要求用户完成时才交由用户填写。客户端 ID 留空。不要把 `RIGVON_CRM_TOKEN`、`${RIGVON_CRM_TOKEN}` 或 `<Token>` 原样填进桌面端的值字段；这里未验证环境变量展开功能。
 5. 保存后确认连接器显示“已连接”且工具已加载。给 Bot 发消息，明确使用这个连接器实际调用 crm_capabilities。必要时开始新消息；不需要为填错或停用 Token 反复重启。
 6. 核对返回的 Agent 名称与授权助手一致，分别报告 MCP 与 Skill 的验证结果。成功前只做接入检查，不改业务数据。
