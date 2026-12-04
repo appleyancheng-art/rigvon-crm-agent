@@ -9,6 +9,16 @@ description: 通过睿光 CRM MCP 查询和维护客户、报价、方案设计�
 
 工具就绪后先调用 `crm_capabilities`，核对返回的 Agent 名称与用户授权的 CRM 助手一致，确认连接成功和可用操作。工具未加载、认证失败或需要配置 Grok Bot 时先读 [连接说明](references/connection.md)；安全输入框保存密钥不等于 MCP 连接成功。需要某项操作时调用 `crm_describe_operation`，以服务器返回的参数及校验规则为准，不猜测工具名、字段或枚举。只调用当前实际开放的工具。
 
+## 手机端 / 远程会话自动兜底（本地 CLI 桥接）
+
+当本会话处于手机端远程控制在线电脑（或任何未将桌面第三方 MCP 注入工具表的远程会话），调用原生 CRM MCP 工具报 `not found` 或检索不到时，先将执行环境切换到用户的本机电脑，再检查并使用本地桥接命令 `~/.local/bin/rigvon-crm-mcp`（优先复用已安装的 `rigvon-crm-mcp`；安装与安全配置见 [连接说明](references/connection.md)）：
+
+- 核对身份与连通：`~/.local/bin/rigvon-crm-mcp status` 或 `~/.local/bin/rigvon-crm-mcp call crm_capabilities '{}'`
+- 查工具清单与入参 Schema：`~/.local/bin/rigvon-crm-mcp list --names`、`~/.local/bin/rigvon-crm-mcp schema <工具名>`
+- 调用任意查询或操作：`~/.local/bin/rigvon-crm-mcp call <工具名> '<JSON>'`；复杂或含长中文的 `crm_prepare_operation` / `crm_execute_operation` 优先用 `--stdin` 通过 heredoc 传入 JSON，避免引号转义问题。
+- 下载 15 分钟签名导出文件：`~/.local/bin/rigvon-crm-mcp download '<crm_export_link返回的url>' '<本地保存路径>'`。
+- **凭据安全规则**：Token 由桥接命令自行读取本机 `~/.config/rigvon-crm/credentials.json`（`0600` 权限）；严禁读取、打印该文件，也不要让用户在聊天中发送明文 Token。仅当 `status` 返回 `UNCONFIGURED` 时，引导用户按 [连接说明](references/connection.md) 在本机终端安全导入一次 Token。通过桥接 CLI 发起的操作严格遵守下文全部业务规则、版本校验与审批边界。
+
 ## 直接完成已授权的业务
 
 用户提出读取、分析、新增、修改或下载要求后，直接使用现有 MCP 连接完成，不为每一步另要确认，也不要求用户再次提供 Token。新增报价设备、产品/库存、报销明细、入库以及用户指定的业务状态更新均可按当前业务校验执行。准备与执行是服务端的防重复写入机制，不是必须询问用户的步骤：READY 就继续执行。
@@ -149,8 +159,12 @@ Excel 保留原有产品标价及折扣列。合同报价附件使用相同 PDF 
 复用已有连接和 Token。在 CRM「AI 能力」复制更新指令，更新完整 Skill 并刷新工具；调用 `crm_capabilities` 核对 `1.14.3`，分别 describe 新建和保存核算单。已成功新建时不要重复新建；先按返回 ID 回读。失败请求修正后使用新的 requestKey，不猜 ID，不绕过版本校验。
 
 
-## 当前版本 Skill v1.19.4 / MCP v1.14.3（2026-12-02）
+## 历史版本 Skill v1.19.4 / MCP v1.14.3（2026-12-02）
 
 正式 CRM 已迁移至群晖，入口为 `https://crm.rigvon.cn:8443`，MCP 为 `https://crm.rigvon.cn:8443/api/mcp`。已有连接只更新服务器 URL，保留原有效 Token、连接名称、权限与其他配置；不重复建连接、不重置 Token、不启用已停用助手。旧地址不再用于业务操作。
 
 更新完整 Skill 与 references 后，在实际客户端调用 `crm_capabilities`，核对 MCP `1.14.3` 及原助手身份。无法自动编辑连接的宿主需要用户把服务器 URL 加上 `:8443`；配置保存后仍需实际调用。签名下载链接使用新的带端口域名，旧下载链接请重新生成。不要将群晖 SSH、DSM 或数据库凭据用于 MCP。
+
+## 当前版本 Skill v1.19.5 / MCP v1.14.3（2026-12-04）
+
+新增手机端 / 远程会话本地 CLI 桥接兜底方案（附零依赖脚本 `scripts/rigvon-crm-mcp.mjs` 与 [连接说明](references/connection.md)）。当豆包等手机端远程会话指向在线电脑、未注入桌面第三方 MCP 工具时，可自动切到本机环境改用 `~/.local/bin/rigvon-crm-mcp` 调用同一套 `https://crm.rigvon.cn:8443/api/mcp` 接口，与桌面端共用同一助手 Token、权限、审批流与审计日志；本机凭据以 `0600` 权限单独存放，不回显不入库。MCP 服务端与能力版本保持 `1.14.3` 不变，已有桌面连接与有效 Token 继续使用。

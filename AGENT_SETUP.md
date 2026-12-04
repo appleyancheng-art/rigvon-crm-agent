@@ -48,6 +48,8 @@ codex mcp add rigvon-crm --url https://crm.rigvon.cn:8443/api/mcp --bearer-token
 
 先检查宿主是否允许添加远程 MCP、自定义 Authorization Header 和持久 Skill。能通过配置工具绑定 Token 就自动完成；只能通过用户界面建立连接时，说明具体剩余步骤，不索要后又原样退回一套手动教程。Grok Bot 已有实测路径见 [连接说明](rigvon-crm/references/connection.md)，界面与字段以当前版本为准。模型名字不能证明宿主有安装权限，不虚构配置接口或 Secret 引用格式。
 
+对于**豆包等支持手机端远程控制在线电脑、但不向远程会话透传桌面第三方 MCP** 的宿主：安装完整 `rigvon-crm` 目录时一并保留 `scripts/rigvon-crm-mcp.mjs`，并按 [连接说明](rigvon-crm/references/connection.md) 部署到本机 `~/.local/bin/rigvon-crm-mcp`（凭据存于 `0600` 私有文件 `~/.config/rigvon-crm/credentials.json`），即可在桌面端继续用原生 MCP、手机远程端自动切本机 CLI 桥接调用同一套 CRM 接口。
+
 ## 4. 在实际客户端验证
 
 确认客户端发现 `rigvon-crm` Skill 和全部 references。在实际使用的客户端加载 MCP 工具，并调用 `crm_capabilities`。核对返回的版本与 manifest.json 的 capabilityVersion、返回的助手身份；用户指定名称时必须一致，不一致先停止业务操作并核对连接。

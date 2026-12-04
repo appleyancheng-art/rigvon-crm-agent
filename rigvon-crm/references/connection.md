@@ -60,3 +60,30 @@ Grok Bot 等客户端常把 MCP 的认证 Header 保存在连接器内部，普�
 慢网文件下载支持 `Range` 与强 `ETag` 校验。续传携带原 `ETag` 的 `If-Range`；仅当返回 `206`、相同 `ETag` 且 `Content-Range` 起点等于已接收字节数时追加。返回 `200` 表示完整文件，必须丢弃旧片段重新保存，避免混合不同版本。完成后校验总长度；`ETag` 为 `"sha256-…"` 时可校验完整文件 SHA-256。PDF、Word 和 Excel 的打包信息已稳定化，不因重新导出时间而变化。正文业务日期不受影响。
 
 签名下载链接继续最多有效 15 分钟，每段请求仍重新检查权限；过期或权限错误时先核对原因，需新链接时再次调用 `crm_export_link`。不要改动链接参数，不需要读取、重置或额外提供连接器 Token。复用现有连接，更新完整 Skill 并刷新工具，用 `crm_capabilities` 核对 `1.14.2`。仅实际保存完整文件后才报告下载完成。
+
+## 手机端 / 远程会话本地 CLI 桥接（Skill v1.19.5 起）
+
+当手机 App 远程控制在线电脑（例如豆包手机端远程会话指向 Mac 桌面端）时，部分宿主客户端仅桥接终端/文件执行环境，不会把桌面端已启用的第三方 MCP 连接器自动注入远程会话工具表，导致直接调用 MCP 工具报 `not found`。
+
+由于睿光 CRM 的 `/api/mcp` 为无状态 Streamable HTTP JSON-RPC 2.0 接口，可在被控电脑上安装随本 Skill 附带的零依赖桥接脚本 `rigvon-crm/scripts/rigvon-crm-mcp.mjs`（需 Node.js 20+）：
+
+1. **安装到本机命令路径**：
+   ```sh
+   mkdir -p ~/.local/bin
+   cp rigvon-crm/scripts/rigvon-crm-mcp.mjs ~/.local/bin/rigvon-crm-mcp
+   chmod 755 ~/.local/bin/rigvon-crm-mcp
+   # macOS Homebrew 环境可选建软链，便于非登录 Shell 直接找到：
+   ln -sf ~/.local/bin/rigvon-crm-mcp /opt/homebrew/bin/rigvon-crm-mcp 2>/dev/null || true
+   ```
+2. **安全写入同一助手 Token（不进入聊天记录或命令历史）**：
+   复制已启用的 CRM 助手 Token 后，在被控电脑终端执行：
+   ```sh
+   pbpaste | ~/.local/bin/rigvon-crm-mcp login --stdin
+   ```
+   （或交互运行 `~/.local/bin/rigvon-crm-mcp login` 隐藏输入）。脚本将 Token 以 `0600` 权限保存在 `~/.config/rigvon-crm/credentials.json` 并自动调用 `crm_capabilities` 验证身份；桌面端与手机远程端可共用同一个助手 Token。
+3. **远程会话调用方式**：
+   - 核验状态：`~/.local/bin/rigvon-crm-mcp status`
+   - 查工具清单与入参 Schema：`~/.local/bin/rigvon-crm-mcp list --names`、`~/.local/bin/rigvon-crm-mcp schema <工具名>`
+   - 调用任意工具：`~/.local/bin/rigvon-crm-mcp call crm_search '{"module":"customers","q":"关键词"}'`；复杂写入优先使用 `--stdin` 管道传入 JSON，避免引号转义问题。
+   - 下载签名导出文件：`~/.local/bin/rigvon-crm-mcp download '<crm_export_link返回的url>' '<本地路径>'`。
+4. **安全红线**：严禁让 AI 读取、打印 `~/.config/rigvon-crm/credentials.json`；严禁将真实 Token 写入仓库、Skill 或命令行 `--token` 参数。通过桥接 CLI 发起的所有请求仍受同一套 CRM 身份权限、审批弹窗与审计日志约束。

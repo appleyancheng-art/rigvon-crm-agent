@@ -1,6 +1,6 @@
 {
   "name": "rigvon-crm-agent",
-  "version": "1.19.4",
+  "version": "1.19.5",
   "repository": "https://github.com/Appleyancheng-art/rigvon-crm-agent",
   "setup": "AGENT_SETUP.md",
   "skill": {
@@ -12,6 +12,9 @@
       "references/workflows.md",
       "references/quoting.md",
       "references/receipts.md"
+    ],
+    "scripts": [
+      "scripts/rigvon-crm-mcp.mjs"
     ]
   },
   "mcp": {
@@ -39,7 +42,7 @@
     "checkReturnedAgent": true,
     "skillVerifiedSeparately": true
   },
-  "updatedAt": "2026-12-02",
+  "updatedAt": "2026-12-04",
   "capabilityVersion": "1.14.3",
   "onboarding": {
     "mode": "instructions-then-token",
