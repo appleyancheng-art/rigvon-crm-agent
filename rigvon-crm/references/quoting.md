@@ -129,7 +129,7 @@
 
 ## 客户导出的独立显示选项（Skill 1.17.0 / MCP 1.12.0）
 
-`crm_export_link` 的报价 PDF 和 Excel 共用显示选项，均为严格布尔值，仅支持 `module:"quotes"`。字段省略默认 true；客户 Excel 应明确关闭内部核算。用户只要折后金额时：
+`crm_export_link` 的报价 PDF 和 Excel 共用显示选项；show 开头的显示选项为严格布尔值，另有 language 语言枚举，仅支持 `module:"quotes"`。字段省略默认 true；客户 Excel 应明确关闭内部核算。用户只要折后金额时：
 
 ```json
 {"module":"quotes","id":"<报价ID>","format":"pdf","showUnitPrice":false,"showOriginalPrice":false,"showFinalTotal":true,"showItemSubtotal":false,"showRoomSubtotal":false,"showDiscount":false,"showFeeBreakdown":false,"showInternalCalculation":false}
@@ -161,3 +161,20 @@ Excel 保留原有产品标价及折扣列。合同报价附件使用相同 PDF 
 ```json
 {"module":"quotes","id":"实际报价ID","format":"pdf","showOriginalPrice":false,"showDiscount":true,"showUnitPrice":true,"showItemSubtotal":true,"showInternalCalculation":false}
 ```
+
+
+## 英文报价与人民币（Skill 1.20.0 / MCP 1.15.0）
+
+报价导出默认 `language:"zh"`；用户选择英文时传 `language:"en"`，支持 PDF 和 Excel。货币固定人民币 CNY（RMB / ¥），不换算汇率，不改价格、折扣、数量或税费。介绍页、表头、工作表名和金额说明由模板提供英文。
+
+用户选择的是**手动填写并保存英文内容**。产品名、型号中的中文、房间、单位、备注、项目及客户/公司信息依照当前显示选项收集，按完整原文去重。常用单位/房间有可编辑英文默认值；其他内容应请用户填写或使用用户已确认的英文，不擅自自动翻译。保存后本报价的 PDF/Excel 共用，复制报价版本也保留。中文原文变化后需补写对应新原文，不能直接沿用旧英文；不要宣称全产品库共享翻译。
+
+1. `crm_describe_operation` 查看 `readQuoteEnglishContent`、`saveQuoteEnglishContent`；输入均在顶层 input，**不是 form**。
+2. `crm_read_operation` 调用 `readQuoteEnglishContent`，传 `{quoteId,options}`，options 与最终导出显示设置一致。返回 `fields:[{source,label,value}]`、`revision` 和 `canEdit`。只有当前有权读的内容可见；只在可编辑报价状态下写入。
+3. 用户填好英文后，获取报价最新 `version`，准备 `saveQuoteEnglishContent`，input 为 `{quoteId,options,revision,entries:[{source,value}]}`。revision 使用上一步返回值，source 必须原样匹配，仅提交当前字段；允许先保存不完整草稿，禁止中文译文或未知字段。仍需报价的前置 version 与唯一 requestKey，READY 后执行，按正常审批规则处理。409 时重新读取并合并，不盲目覆盖。
+4. 执行成功后回读英文内容。只有所有将显示的中文原文已有非空英文，才调用导出。缺译 HTTP 422 要报告待补字段；不能退回中文混合版。隐藏客户/公司等字段无需填写，但将其重新显示时必须补齐。
+5. `crm_export_link` 输入示例：
+```json
+{"module":"quotes","id":"真实报价ID","format":"pdf","language":"en","showInternalCalculation":false}
+```
+Excel 只将 format 改成 excel。签名 URL 绑定语言和显示选项，不能靠追加查询参数改语言。默认客户版不含成本毛利；English 不授予内部核算权限。既有 Token、中文默认和所有独立显示开关保持有效。

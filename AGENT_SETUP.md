@@ -76,3 +76,10 @@ codex mcp add rigvon-crm --url https://crm.rigvon.cn:8443/api/mcp --bearer-token
 - [Grok Bot 连接应用与自定义连接器](https://docs.x.ai/grok-bot/computer-and-apps)
 
 客户端升级后先核对本机帮助和官方文档，不猜测配置字段。
+
+
+## 当前版本 Skill v1.20.0 / MCP v1.15.0（2026-12-04）
+
+报价 PDF 与 Excel 支持 `language:"en"`，币种仍为人民币 CNY（RMB），金额与计算不变。固定表头和介绍页使用英文；产品、房间、项目、客户、备注等显示内容由用户手动填写并保存英文，两个导出格式共用，复制报价版本保留。缺少必需英文时停止导出并返回 422，不能用中文或猜测译文交付。
+
+新增 `readQuoteEnglishContent` / `saveQuoteEnglishContent` 操作；通过 `crm_read_operation` 读取原文及 revision，再按正常 prepare → execute 流程保存用户提供的英文。完整操作与示例见报价工作流中的“英文报价与人民币”。更新完整 Skill、刷新 MCP 工具后实际调用 `crm_capabilities` 核对 `1.15.0`。现有 Token 继续使用，手机 CLI 桥接仍保留。

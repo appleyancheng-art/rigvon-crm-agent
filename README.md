@@ -133,6 +133,13 @@ CRM 同步优化字段级 AI 来源、手机列表、深色显示与系统保存
 
 更新完整 Skill 与 references 后，在实际客户端调用 `crm_capabilities`，核对 MCP `1.14.3` 及原助手身份。无法自动编辑连接的宿主需要用户把服务器 URL 加上 `:8443`；配置保存后仍需实际调用。签名下载链接使用新的带端口域名，旧下载链接请重新生成。不要将群晖 SSH、DSM 或数据库凭据用于 MCP。
 
-## 当前版本 Skill v1.19.5 / MCP v1.14.3（2026-12-04）
+## 历史版本 Skill v1.19.5 / MCP v1.14.3（2026-12-04）
 
 新增手机端 / 远程会话本地 CLI 桥接兜底方案（`rigvon-crm/scripts/rigvon-crm-mcp.mjs`，详见 [连接说明](rigvon-crm/references/connection.md)）。适用于手机 App 远程控制在线电脑但宿主未同步桌面第三方 MCP 工具的场景：在电脑安装零依赖 CLI 并以 `0600` 权限保存现有助手 Token 后，远程会话自动切回本机通过 CLI 调用同一套 `https://crm.rigvon.cn:8443/api/mcp`，不改变 MCP `1.14.3` 契约、权限与审批规则。更新完整 Skill（含 `references/` 与 `scripts/`）即可，已有桌面连接和有效 Token 继续使用。
+
+
+## 当前版本 Skill v1.20.0 / MCP v1.15.0（2026-12-04）
+
+报价 PDF 与 Excel 支持 `language:"en"`，币种仍为人民币 CNY（RMB），金额与计算不变。固定表头和介绍页使用英文；产品、房间、项目、客户、备注等显示内容由用户手动填写并保存英文，两个导出格式共用，复制报价版本保留。缺少必需英文时停止导出并返回 422，不能用中文或猜测译文交付。
+
+新增 `readQuoteEnglishContent` / `saveQuoteEnglishContent` 操作；通过 `crm_read_operation` 读取原文及 revision，再按正常 prepare → execute 流程保存用户提供的英文。完整操作与示例见报价工作流中的“英文报价与人民币”。更新完整 Skill、刷新 MCP 工具后实际调用 `crm_capabilities` 核对 `1.15.0`。现有 Token 继续使用，手机 CLI 桥接仍保留。
