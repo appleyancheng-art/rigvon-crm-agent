@@ -339,3 +339,11 @@ Excel 保留原有产品标价及折扣列。合同报价附件使用相同 PDF 
 - 灯光整页暗化遮罩覆盖整张图纸及底图，标题、设备名称与点位文字显示白色；灯效与可拖动点位位于遮罩之上。缩略图和PDF同步，切换遮罩不改原文字颜色。
 - 本页设备清单使用放大的产品库实物照片，不加标记背景框，名称在照片下方完整换行；灯具在清单显示实物图，画布仍用灯具符号。超出单页容量的设备提示查看完整清单，不改变数量或预算。
 - MCP1.15.0工具、参数、权限及document/revision保存契约未变，不新增DWG导出或OpenAI接口；CAD与统一AI仅处于方案讨论。
+
+## 结算保存预检与 ID 规则（Skill 1.21.7 / MCP 1.15.1）
+
+- **主键冲突预检**：`items[].rowKey`、`pricingGroups[].clientId`、`adjustments[].id`、`payments[].id` 为全局主键。更新当前结算单已有行时原样回传对应 `id`；**新增库存设备请省略 `rowKey`**（由服务端生成 UUID），新增自定义设备与组合必须传全局唯一 ID（如 UUID 或带当前结算单前缀），禁止使用 `row-01` 等通用短标识以免与其他结算单撞键。`crm_prepare_operation` 会提前拦截单内重复或跨单据占用的标识并指出具体冲突键，不再等到 `execute` 才失败。
+- **新增费用/收款不撞位**：新增 `adjustments` 或 `payments` 直接省略 `id` 即可；即使插在已有带 `id` 的行之前，服务端也不会误复用后续行的旧 `id`，不会触发“费用标识重复”或“收款标识重复”。
+- **保持 `LEDGER` 同步**：已关联销售台账且 `paymentSource="LEDGER"` 的结算单支持直接新增/修改库存与自定义设备，无需切换为 `MANUAL`。若主动切换为 `MANUAL`，`prepare` 会返回警告提醒台账实收同步将解除。
+- **审批后落库**：需要人工确认的操作在管理员于 CRM 审批通过（`state="APPROVED"`、`nextAction="execute"`）后，仍需由 Agent 再次调用 `crm_execute_operation` 完成写库，随后 `crm_get_record` 核对 `computedTotals`（服务端逐项整数元四舍五入）。
+- **版本核对**：更新完整 Skill 并刷新 MCP 工具后调用 `crm_capabilities`，确认 `version` 为 `1.15.1`；有效 Token、权限与审批边界不变。
