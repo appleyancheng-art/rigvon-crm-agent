@@ -226,3 +226,14 @@ MCP 保持 1.15.0，无新增付费生图/翻译工具。AI 导出的文件名�
 - **点位跨页归属与影音页**：`points[].assignedPageId`（可选）支持将非灯光点位留在当前浏览图纸或通过检查器「所属图纸」移至任意标准/自定义图纸页；新增标准页 `audioVideo`（「影音娱乐」，默认隐藏按需开启）。`HomeView`/中控屏归入 `panel`（控制面板），`HomePod`/音箱优先匹配影音页。完整保存 `saveDesign` 时须保留 `assignedPageId`、`beautifiedAssetId`、`originalAssetId` 等字段，不得因旧客户端认知丢弃。
 - **图标下方文字默认关闭**：`document.showProductNames` 缺省为 `false`（不在图纸图标下方显示编号/产品名称），需要显示时显式设为 `true`，网页画布与 PDF 同步生效。
 - **新符号与暗化遮罩一致性**：灯光与窗帘符号统一升级为实心暖橙射灯、5点/10点哑光黑框格栅灯（等宽圆角矩形光晕）、暗石墨双槽磁吸轨道（不发光）、黑框磁吸轨道灯、壁灯（`wallLight`）、纤细连续灯带与平直端帽窗帘轨；普通设备方/圆形标记均采用方案二纯白底配建筑级彩色细框；灯光暗化遮罩无缝衔接整页且隐藏竖向分割线。MCP 能力版本保持 `1.15.1`，现有 Token、权限与审批不变。
+
+## 灯具配套驱动（1:1 / 1:N）与 Gemini 多模态扩展（当前版本 Skill 1.21.9 / MCP 1.15.2，2026-12-06）
+
+- **灯具配套驱动数据契约（MCP `1.15.2` `saveDesign`）**：
+  - `points[].placement="accessory"` 除支持既有 `parentPointId`（**一灯一驱 1:1**，每盏灯绑定 1 台独立配套驱动）外，新增可选数组 `points[].linkedPointIds`（最多 100 项，须指向同楼层且非自身的 `plan` 图纸点位），用于表达 **一驱带多灯（1:N 共用驱动）**，数量按用户选定的共用台数或 1 拖 K 计算结果写入 `quantity`。
+  - 配套驱动仅进入设备清单（`billOfMaterials`）与报价草稿，不占用图纸画面；即使所配灯具为 `supplyMode="external"`（他方供货），配套驱动仍可独立设为 `supplyMode="ours"` 计入我方报价。
+  - 删除被关联的图纸点位时，`linkedPointIds` 自动剔除已删点位 ID，不会产生悬空引用；完整保存 `saveDesign` 时须保留 `linkedPointIds`、`assignedPageId`、`beautifiedAssetId`、`originalAssetId` 等字段，不得丢弃。
+- **网页 Gemini 能力与统一进度标识**：
+  - 网页报价英文自动翻译默认使用 **Gemini（`gemini-2.5-flash`，复用「AI 图片美化 · 豆包 / Gemini」中的共享 Vertex AI / API Key 凭证与专用代理）**，管理员可在「AI 能力 → 报价英文自动翻译」随时切换为 DeepSeek 备用。
+  - 网页新增平面图 AI 识别房间清单、报销凭证（单笔/进货订单）AI 识图填单、供应商报价单/规格图 AI 识图入库（均需人工核对后确认保存），全部网页 AI 处理环节统一显示对应品牌 Logo 与可取消进度条。
+  - MCP 不新增付费生图/翻译/OCR 工具；Agent 更新完整 Skill 并刷新 MCP 工具后，调用 `crm_capabilities` 核对 `1.15.2` 并可用 `crm_describe_operation("saveDesign")` 核对 `linkedPointIds`，现有有效 Token 保持不变。
