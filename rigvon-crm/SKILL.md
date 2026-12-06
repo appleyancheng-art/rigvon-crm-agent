@@ -56,16 +56,16 @@ MCP 认证由已配置连接器自动携带，不要求模型读取已有明文�
 
 方案设计的独立工作区入口为 `/designs/{id}?workspace=1`。网页从产品库拖放或点选布置后，会在同一 DesignProject.document.points 中保存产品快照、编号、楼层房间和归一化坐标；MCP 继续使用现有 createDesign、uploadDesignAsset、saveDesign、createQuoteFromDesign，不创建第二套图纸或报价模型。先读取当前 document 和 revision，保留原有点位、场景与自定义页面。产品快照必须来自实际产品资料；不能将“显示图标”“裁白边”等界面状态当作新设备计费。
 
-创建关联方案时使用 CRM 客户 ID，快速方案使用空 customerId。产品名由 document.showProductNames 统一控制，缺省显示。点位 locked 表示位置锁定。document.annotations 保存文字、标注、画笔与图形，使用底图归一化坐标，不参与设备计价。灯带、窗帘轨道的折线、圆弧与整圆均存储为底图归一化 path 节点。先按已知实际距离校准当前图纸比例，再对米制产品启用 autoLength。pendingScale 标记等待校准的米制线路，必须先校准或确认手工数量才能生成报价。按件计价的轨道或灯带保留件数。
+创建关联方案时使用 CRM 客户 ID，快速方案使用空 customerId。图标下方文字由 `document.showProductNames` 统一控制，**缺省 `false`（不显示）**，勾选后在画布与 PDF 中同步展示。点位 locked 表示位置锁定，可选 `points[].assignedPageId` 将非灯光设备指定或移动到任意标准/自定义图纸页（标准页新增 `audioVideo`「影音娱乐」，默认隐藏按需启用）。document.annotations 保存文字、标注、画笔与图形，使用底图归一化坐标，不参与设备计价。灯带、窗帘轨道的折线、圆弧与整圆均存储为底图归一化 path 节点。先按已知实际距离校准当前图纸比例，再对米制产品启用 autoLength。pendingScale 标记等待校准的米制线路，必须先校准或确认手工数量才能生成报价。按件计价的轨道或灯带保留件数。
 
-图纸设置适用于整个方案。普通点位底图使用 `document.markerBackground`，可选 `square`（默认）、`circle`、`none`。每层 `hiddenPageIds` 记录取消勾选的分类 ID。省略或空数组表示全部显示。导航、图例和 PDF 分类图按楼层筛选；PDF 仅输出勾选且存在底图或内容的分类，不额外插入总图，设备清单、报价与点位明细仍包含全部设备。例如只隐藏一层的网络覆盖，在该层原有隐藏列表中加入 `network`，保留其他楼层和全部点位。
+图纸设置适用于整个方案。普通点位底图使用 `document.markerBackground`，可选 `square`（默认，方形白底细框）、`circle`（圆形白底细框）、`none`（透明无底 PNG）。每层 `hiddenPageIds` 记录取消勾选的分类 ID。省略或空数组表示全部显示。导航、图例和 PDF 分类图按楼层筛选；PDF 仅输出勾选且存在底图或内容的分类，不额外插入总图，设备清单、报价与点位明细仍包含全部设备。例如只隐藏一层的网络覆盖，在该层原有隐藏列表中加入 `network`，保留其他楼层和全部点位。
 
 调整灯带或轨道尺寸时同步保存缩放后的完整 path 和首节点 x、y，校准后可按新路径自动计米。用户要求清空方案点位时，先核对所有楼层的点位数量，移除这些点位及引用它们的场景动作，保留楼层、房间、底图、标注、场景和显示设置。走完整 saveDesign 的移除审批。
 
 导入前的 PDF 选页、裁切和旋转由网页本地生成预览，确认后才上传底图。替换底图会保留点位相对坐标、清除原 metersPerPixel，并将使用该底图的 autoLength 点位冻结为原比例计算出的数量（autoLength=false）；MCP 替换底图也须遵守此规则，提醒重新校准复核。底图显示浓度仅用于编辑查看，不改变原图、计价或 PDF。图纸保存成功后使用返回的最新 revision 生成报价；同一修订复用草稿，后续修改生成新草稿，不覆盖已确认报价。折扣及服务费在现有报价模块调整。
 
 
-灯具安装面 `points[].mounting` 可选 `ceiling`（顶面黄）、`wall`（立面橙）、`floor`（底位蓝）。缺省按原图层推断，`stripHigh/stripMid/stripLow` 对应顶面/立面/底位。灯具 `symbol` 为 `spot/linearLight/wallLight/ceilingLight`；灯带仍为 `strip/cabinet`。`rotation` 为 0–360 度，线路须在图纸像素坐标中旋转全部 path，再转回归一化坐标并同步 x/y；旋转不改长度，不能只改 rotation。
+灯具安装面 `points[].mounting` 可选 `ceiling`（顶面暖橙）、`wall`（立面暖珊瑚）、`floor`（底位青蓝）。缺省按原图层推断，`stripHigh/stripMid/stripLow` 对应顶面/立面/底位。灯具 `symbol` 为 `spot`（实心射灯）、`ceilingLight`（格栅·小 ≤5头 5点）、`grilleLarge`（格栅·大 >5头 10点）、`trackLight`（黑框磁吸轨道灯）、`wallLight`（壁灯，兼容旧 `linearLight`）、`magneticTrack`（暗石墨纯轨道不发光）；灯带仍为 `strip/cabinet`（纤细连续发光线）；窗帘轨道采用平直端帽轨（单轨/双轨）。`rotation` 为 0–360 度，线路须在图纸像素坐标中旋转全部 path，再转回归一化坐标并同步 x/y；旋转不改长度，不能只改 rotation。
 
 每层 `pageBackgrounds` 存分类独立底图，未设置的分类继承楼层默认图。删除某分类底图使用该条 `assetId:""`；移除该条则恢复继承。清空图纸与设备、分类底图替换及校准规则见 [方案流程](references/workflows.md#方案)。完整保存必须保留所有分类底图、角度和安装面；不要因旧客户端不了解字段而丢弃。新字段保存后回读核对。遇到并发冲突重新读取并合并，不提高 revision 强行覆盖。
 
@@ -220,3 +220,9 @@ MCP 保持 1.15.0，无新增付费生图/翻译工具。AI 导出的文件名�
 - **`LEDGER` 模式直接增改设备**：关联销售台账且 `paymentSource="LEDGER"` 的结算单支持直接新增/修改库存与自定义设备，无需切为 `MANUAL`。若改传 `MANUAL`，`prepare` 会明确发出预警提示台账实收自动同步将断开。
 - **计价与审批回执提醒**：结算金额由服务端按逐项整数元四舍五入计算；触发审批的操作在 CRM 管理员批准（状态变为 `APPROVED`、`nextAction="execute"`）后，仍需由 Agent 调用 `crm_execute_operation` 才会实际落库并回读验证。
 - **方案设计工作区与程序坞图标**：网页方案设计在 iPhone Duo 折叠/展开与手机横屏下统一为紧凑两行顶栏（合并步骤切换）、修复展开工具栏位移与断点死区，设备清单筛选不影响「方案设置」全方案预算与生成报价；macOS 程序坞与 iOS 主屏幕使用全铺满深色不透明图标。更新完整 Skill 并刷新 MCP 工具后调用 `crm_capabilities` 核对 `1.15.1`，有效 Token 保持不变。
+
+## 方案图纸符号升级、白底细框配色与跨页归属（当前版本 Skill 1.21.8 / MCP 1.15.1，2026-12-06）
+
+- **点位跨页归属与影音页**：`points[].assignedPageId`（可选）支持将非灯光点位留在当前浏览图纸或通过检查器「所属图纸」移至任意标准/自定义图纸页；新增标准页 `audioVideo`（「影音娱乐」，默认隐藏按需开启）。`HomeView`/中控屏归入 `panel`（控制面板），`HomePod`/音箱优先匹配影音页。完整保存 `saveDesign` 时须保留 `assignedPageId`、`beautifiedAssetId`、`originalAssetId` 等字段，不得因旧客户端认知丢弃。
+- **图标下方文字默认关闭**：`document.showProductNames` 缺省为 `false`（不在图纸图标下方显示编号/产品名称），需要显示时显式设为 `true`，网页画布与 PDF 同步生效。
+- **新符号与暗化遮罩一致性**：灯光与窗帘符号统一升级为实心暖橙射灯、5点/10点哑光黑框格栅灯（等宽圆角矩形光晕）、暗石墨双槽磁吸轨道（不发光）、黑框磁吸轨道灯、壁灯（`wallLight`）、纤细连续灯带与平直端帽窗帘轨；普通设备方/圆形标记均采用方案二纯白底配建筑级彩色细框；灯光暗化遮罩无缝衔接整页且隐藏竖向分割线。MCP 能力版本保持 `1.15.1`，现有 Token、权限与审批不变。

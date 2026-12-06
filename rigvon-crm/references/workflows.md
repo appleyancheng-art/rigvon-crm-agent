@@ -61,7 +61,7 @@ get_record 返回业务详情。items 的快照字段需转成 editor payload �
 
 createDesign 创建空方案后读取 designs 详情，在 document 基础上修改；保存需要 id、revision、title、customerId、document，并提供 MCP 的 preconditions。服务器拒绝其他项目的底图关联。底图先 uploadDesignAsset，form.file 为附件对象。需要图片视觉分析时读取原始图纸；不要仅靠产品文字编造点位。
 
-- 灯具固定符号：`spot` 圆点、`linearLight` 短条、`wallLight` 三角、`ceilingLight` 方块；灯带 path 是连续发光线，产品关联和数量不变。`mounting` 可选 `ceiling/wall/floor`（顶面/立面/底位），只决定安装面标识，不改变计价。
+- 灯具固定符号：`spot` 实心暖橙射灯、`ceilingLight` 5点黑框格栅（≤5头）、`grilleLarge` 10点黑框格栅（>5头）、`trackLight` 黑框磁吸轨道灯、`wallLight` 壁灯（旧 `linearLight` 自动兼容）、`magneticTrack` 暗石墨纯轨道（不发光）；灯带 path 为纤细连续发光线，窗帘轨为平直端帽轨，产品关联和数量不变。`mounting` 可选 `ceiling/wall/floor`（顶面/立面/底位），只决定安装面标识，不改变计价。非灯光点位可用 `points[].assignedPageId` 归属至指定标准页（含 `audioVideo` 影音娱乐）或自定义页；`document.showProductNames` 缺省为 `false`（隐藏图标下方文字）。
 - 分类底图示例：`floors[0].pageBackgrounds = [{"pageId":"ceiling","assetId":"<本方案已上传底图ID>","width":2000,"height":1500,"metersPerPixel":null}]`。仅更新目标条目，保留其他分类。未设置继承楼层；`assetId:""` 表示该分类空白；移除条目恢复楼层底图。基础楼层换图不改已有独立底图。
 - 替换/删除独立底图，保留该分类设备的归一化坐标，先按旧图尺寸及比例计算现有 autoLength 数量，再置 autoLength=false、metersPerPixel=null；其他分类不动。恢复继承也先冻结旧长度。分类图按独立宽高和比例计算，重新校准后再启用自动计米。
 - 旋转设备使用 `rotation`（0–360度）；线路先按有效图纸 width/height 转像素坐标，围绕路径包围盒中心旋转角度差，再归一化并同步首节点 x/y。保留数量和长度，不将超界节点强行裁到0或1。
@@ -347,3 +347,9 @@ Excel 保留原有产品标价及折扣列。合同报价附件使用相同 PDF 
 - **保持 `LEDGER` 同步**：已关联销售台账且 `paymentSource="LEDGER"` 的结算单支持直接新增/修改库存与自定义设备，无需切换为 `MANUAL`。若主动切换为 `MANUAL`，`prepare` 会返回警告提醒台账实收同步将解除。
 - **审批后落库**：需要人工确认的操作在管理员于 CRM 审批通过（`state="APPROVED"`、`nextAction="execute"`）后，仍需由 Agent 再次调用 `crm_execute_operation` 完成写库，随后 `crm_get_record` 核对 `computedTotals`（服务端逐项整数元四舍五入）。
 - **版本核对**：更新完整 Skill 并刷新 MCP 工具后调用 `crm_capabilities`，确认 `version` 为 `1.15.1`；有效 Token、权限与审批边界不变。
+
+## 方案图纸符号、跨页归属与文字默认关闭（Skill 1.21.8 / MCP 1.15.1）
+
+- **点位归属字段**：`points[].assignedPageId`（可选）指定非灯光点位所属页面 ID（支持 `panels`、`audioVideo` 及自定义页），优先级高于默认品类路由，且不改变 BOM 与报价数量。
+- **默认隐藏图标下方文字**：`document.showProductNames` 缺省 `false`，仅设为 `true` 时在画布与导出 PDF 的图标下方绘制编号/产品名称。
+- **保留 AI 底图字段**：完整保存方案时保留楼层与分类底图的 `originalAssetId` / `beautifiedAssetId` 及对应尺寸，便于用户在原图与上次美化图之间免重算切回。MCP 保持 `1.15.1`，无需更换 Token。
