@@ -187,7 +187,7 @@ READY 后 execute，再 get_record 核对每条改动及 computedTotals。服务
 
 - `document.points[].iconScale` 可选，0.25–4，缺省 1。图标放大至 150% 写 `1.5`；普通产品、机柜和灯具均适用，线路仅改变线宽和光晕。画布和 PDF 使用同一倍率，不改变产品数量、路径或报价。完整保存必须保留未修改点位的倍率。
 - 延长灯带/轨道时固定另一端，更新 `path` 及 `x/y=path[0]`；物理长度变化才重算计米。`iconScale` 不得代替线路长度。
-- 灯光默认顶面黄色、中位/立面橙色、低位/底位蓝色。按 `mounting` 或缺省图层取色；改变灯带施工类别时清除旧安装面覆盖或同步正确 `mounting`。
+- 图纸与安装位置独立于控制方式。切换灯带施工类别时清除旧安装面覆盖或同步正确的 `mounting`，保留 `lightingControl`。
 - 文字再编辑保留 annotation 的 `id`、`floorId`、`pageId`、`kind`、`nodes`，只修改 `text`，不重复新增。
 - 网页在当前标签页打开方案。按住鼠标中键平移；选择工具后弹出对应产品，灯带和轨道可先选直线/圆弧/整圆/折线。显式选择产品会启用其图纸类别。设备双击换型，文字双击编辑，旋转手柄可直接拖动；吸附可在图纸设置关闭或按 Command/Ctrl 临时跳过。iPhone 同桌面使用横向可滑动长条工具栏。
 
@@ -354,9 +354,15 @@ Excel 保留原有产品标价及折扣列。合同报价附件使用相同 PDF 
 - **默认隐藏图标下方文字**：`document.showProductNames` 缺省 `false`，仅设为 `true` 时在画布与导出 PDF 的图标下方绘制编号/产品名称。
 - **保留 AI 底图字段**：完整保存方案时保留楼层与分类底图的 `originalAssetId` / `beautifiedAssetId` 及对应尺寸，便于用户在原图与上次美化图之间免重算切回。MCP 保持 `1.15.1`，无需更换 Token。
 
+## 灯具与灯带配色（2026-12-12，Skill 1.21.12 / MCP 1.15.5）
+
+- 十种点位图标使用同色灯芯和柔光。智能灯具与灯带用暖金，非智能用雾蓝。安装位置由图纸和字段区分，磁吸轨道本体不发光。
+- 俯视小吊灯用 `symbol=pendantSmall`，大吊灯用 `symbol=pendantLarge`。六个外围灯头仍计一个点位。灯带 `stripGlowSide` 只写 `left`（默认，闭合向内）或 `right`（翻转），旧值 `both` 按 `left` 显示。
+- 用 point 的 `lightingControl` 判断控制方式，缺省为 `smart`。非智能用 `nonSmart`，例如低位非智能灯带保留 `layer=stripLow` 和 `lightingControl=nonSmart`。保持原有走线、长度与驱动规则，不凭截图颜色改配套或报价。仅改显示时无需重新保存旧方案。
+- 更新完整 Skill 并刷新工具，使用 `crm_capabilities` 核对 1.15.5，已有有效连接继续使用。
+
 ## 方案阶段存档与分类出图（Skill 1.21.11 / MCP 1.15.4，2026-12-12）
 
-- 更新完整 Skill，刷新工具并用 `crm_capabilities` 核对 1.15.4，沿用有效连接和凭据。
 - `createDesignVersion` 使用最新已保存的 `id`、`revision` 和 `label`。同一修订只保存一份快照，不同名称追加阶段标签，同名重试不重复记录。名称去除首尾空格后限 1 至 80 个字符，每份快照最多 50 个名称。过期修订须回读后再决定是否保留。
 - 例如先存「客户确认版」，内容未变又存「施工交底版」，会得到同一快照 ID。用 `crm_read_operation` 执行 `listDesignVersions`，传 `{"id":"方案ID"}`，按修订核对 `stages` 内两个名称和记录时间。`label` 保留首个名称，`outcome` 的 created、added、existing 分别表示新快照、追加标签和同名已存在。标签共用同一份 PDF。
 - 本页我方预算包含本页配套。跨页共用驱动可在多个关联页出现，整案按去重清单或报价核对，不直接累加各页金额。明确指定页面的独立配套可单独出分类图，仍遵守隐藏、跳过和章节选择。多人编辑后核对房间顺序与名称。
