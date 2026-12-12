@@ -353,3 +353,11 @@ Excel 保留原有产品标价及折扣列。合同报价附件使用相同 PDF 
 - **点位归属字段**：`points[].assignedPageId`（可选）指定非灯光点位所属页面 ID（支持 `panels`、`audioVideo` 及自定义页），优先级高于默认品类路由，且不改变 BOM 与报价数量。
 - **默认隐藏图标下方文字**：`document.showProductNames` 缺省 `false`，仅设为 `true` 时在画布与导出 PDF 的图标下方绘制编号/产品名称。
 - **保留 AI 底图字段**：完整保存方案时保留楼层与分类底图的 `originalAssetId` / `beautifiedAssetId` 及对应尺寸，便于用户在原图与上次美化图之间免重算切回。MCP 保持 `1.15.1`，无需更换 Token。
+
+## 方案设计计量与交付（Skill 1.21.10 / MCP 1.15.3，2026-12-12）
+
+- 更新完整 Skill 并刷新 MCP 工具。调用 `crm_capabilities` 核对 1.15.3，沿用有效连接和凭据。
+- `saveDesign` 前读取最新修订，保留原图、美化图、独立底图、房间围栏、未改动字段与计量规则。修改后回读文档，导出前核对底图可用性。
+- 每个共用驱动的 `linkedPointIds` 最多关联同层 100 个不同灯位。仅对共用驱动使用 `sharedDriverRule`。按比例时设置 `{"mode":"ratio","lampsPerDriver":4}`，每台带灯数为 1 至 50 的整数，`quantity` 等于关联灯数除以每台带灯数并向上取整。固定数量用 `{"mode":"fixed"}`。删灯同时更新关联与数量，最后一灯删除时明确保留为独立配套或移除驱动，遵守删除审批规则。
+- 米制线路重绑须保留 `autoLength`、`pendingScale` 与 `manualLengthConfirmed`。仅在确认手工量后标记手工确认。未知 CAD 单位先校准，不能猜测尺寸。窗帘轨道配套保留 `pairedCurtainTrack`，限米、延米或 m 计价的窗帘轨道，长度为 0.1 至 100 米。换图后自动线路须按新图重新校准，保留待校准标记直到校准或确认手工量。
+- `createQuoteFromDesign` 使用已保存修订。先检查线路待校准、配套轨道品类及单位，修正后重新保存并核对报价明细。
