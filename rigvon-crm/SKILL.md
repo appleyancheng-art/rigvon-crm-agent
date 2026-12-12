@@ -238,12 +238,14 @@ MCP 保持 1.15.0，无新增付费生图/翻译工具。AI 导出的文件名�
   - 网页新增平面图 AI 识别房间清单、报销凭证（单笔/进货订单）AI 识图填单、供应商报价单/规格图 AI 识图入库（均需人工核对后确认保存），全部网页 AI 处理环节统一显示对应品牌 Logo 与可取消进度条。
   - MCP 不新增付费生图/翻译/OCR 工具；Agent 更新完整 Skill 并刷新 MCP 工具后，调用 `crm_capabilities` 核对 `1.15.2` 并可用 `crm_describe_operation("saveDesign")` 核对 `linkedPointIds`，现有有效 Token 保持不变。
 
-## 灯具与灯带配色（2026-12-12，Skill 1.21.12 / MCP 1.15.5）
+## 灯具与灯带配色和光晕（2026-12-12，Skill 1.21.13 / MCP 1.15.6）
 
 - 十种点位图标使用同色灯芯和柔光。智能灯具与灯带用暖金，非智能用雾蓝。安装位置由图纸和字段区分，磁吸轨道本体不发光。
 - 俯视小吊灯用 `symbol=pendantSmall`，大吊灯用 `symbol=pendantLarge`。六个外围灯头仍计一个点位。灯带 `stripGlowSide` 只写 `left`（默认，闭合向内）或 `right`（翻转），旧值 `both` 按 `left` 显示。
 - 用 point 的 `lightingControl` 判断控制方式，缺省为 `smart`。非智能用 `nonSmart`，例如低位非智能灯带保留 `layer=stripLow` 和 `lightingControl=nonSmart`。保持原有走线、长度与驱动规则，不凭截图颜色改配套或报价。仅改显示时无需重新保存旧方案。
-- 更新完整 Skill 并刷新工具，使用 `crm_capabilities` 核对 1.15.5，已有有效连接继续使用。
+- 在「方案设置 → 光晕大小」或灯光图纸空白处的「属性」调整全方案。灯带 `document.stripGlowScale` 默认为 0.5，灯具 `document.fixtureGlowScale` 默认为 1。新旧方案缺省规则相同。1 对应原光晕范围。0 只关闭光晕。画布、预览和 PDF 使用相同倍率。
+- 单选灯带或灯具时，属性中的调整仅作用于当前对象。用 `saveDesign` 保存最新完整文档，三个倍率均为 0 至 2 的数值。例如全方案灯带 35% 写 `stripGlowScale: 0.35`，单段 70% 写对应点位 `glowScale: 0.7`。移除该点的 `glowScale` 恢复跟随方案。全局恢复默认保留单独设置。不得用 `iconScale`、透明度或改动路径代替。保存后回读核对。
+- 更新完整 Skill 并刷新工具，使用 `crm_capabilities` 核对 1.15.6，已有有效连接继续使用。
 
 ## 方案阶段存档与分类出图（Skill 1.21.11 / MCP 1.15.4，2026-12-12）
 
