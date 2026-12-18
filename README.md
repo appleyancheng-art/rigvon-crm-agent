@@ -1,6 +1,6 @@
 # 睿光 CRM · AI 助手接入包
 
-**业务系统** · Skill 1.21.14 · MCP 1.15.7 · 文档更新 2026-12-18
+**业务系统** · Skill 1.21.15 · MCP 1.15.8 · 文档更新 2026-12-18
 
 让获授权的 AI 助手连接睿光 CRM，按业务流程查客户、整理方案、制作报价和核对收款。**MCP 负责连接系统，Skill 说明每项业务该怎样处理。** 仓库只提供公开接入资料，不含 CRM 源码、客户数据或真实凭据。
 
@@ -30,4 +30,4 @@
 
 ## 最近一次功能更新
 
-2026-12-18 · 方案 PDF 采用 V6 模板。产品选型按当前方案设备汇总，方案设计保留图纸原版，最后按类别列出预算。章节可在方案编排中调整。[查看导出示例](rigvon-crm/references/workflows.md#v6-方案-pdf2026-12-18skill-12114--mcp-1157) · [历次版本记录](https://github.com/Appleyancheng-art/rigvon-crm-agent/blob/main/CHANGELOG.md)
+2026-12-18 · 方案 PDF 采用 V6 模板。产品选型按当前方案设备汇总，方案设计保留图纸原版，各分类预算均包含服务费。系统介绍保留通用内容，本户场景图可在方案编排中设置。章节可在方案编排中调整。[查看导出示例](rigvon-crm/references/workflows.md#v6-方案-pdf2026-12-18skill-12115--mcp-1158) · [历次版本记录](https://github.com/Appleyancheng-art/rigvon-crm-agent/blob/main/CHANGELOG.md)
