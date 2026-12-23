@@ -276,3 +276,10 @@ MCP 保持 1.15.0，无新增付费生图/翻译工具。AI 导出的文件名�
 - 当需要「仅对产品打折、服务费不打折」时，将对应服务费行的 `includeInDiscount` 设为 `false`；此时该笔服务费不计入 `discountBase`，折扣仅作用在勾选「参与优惠」的设备与仍设为 `includeInDiscount: true` 的服务费上。
 - `saveSettlementAction`、`patchSettlementAction`、`createSettlementAction` 均支持该字段；局部更新 `patchSettlementAction` 省略该字段时自动保留原值。写入后用 `crm_get_record` 核对 `computedTotals.discountBase`、`discountTotal` 与 `settlementTotal`。
 - 更新完整 Skill 并刷新 MCP 工具，用 `crm_capabilities` 核对 1.15.9，保留现有连接。
+
+## 结算单多档不同比例服务费（2026-12-23，Skill 1.21.17 / MCP 1.15.10）
+
+- 结算单支持同一单内不同设备按不同比例计收服务费：按比例服务费（`kind="SERVICE_FEE"` 且 `mode="PERCENTAGE"`）支持 `applyScope`（`"ALL"` 默认适用全部未单独指派的计服务费设备，兼容历史单据；`"ASSIGNED"` 仅适用指定归属此档的设备与组合）。
+- 设备行（`items[].serviceFeeAdjustmentId`）与组合总价（`pricingGroups[].serviceFeeAdjustmentId`）可指向同一结算单内某条按比例服务费的 `id`（`null` 表示走默认 `ALL` 服务费；`includeInServiceFee=false` 时不计服务费）。已明确指派给某档的设备不会再重复计入 `ALL` 默认档。
+- 若在 `patchSettlementAction` / `saveSettlementAction` / `createSettlementAction` 中需要一次新建按比例服务费档位并同时指派设备，可为新服务费传入全局唯一 UUID 作为 `id`（同时填写 `kind`、`mode`、`label`），并将对应设备的 `serviceFeeAdjustmentId` 指向该 UUID。写入后用 `crm_get_record` 核对 `computedTotals.serviceFeeBases`、`serviceFees`、`unassignedServiceBase` 与 `settlementTotal`。
+- 更新完整 Skill 并刷新 MCP 工具，用 `crm_capabilities` 核对 1.15.10，保留现有连接。

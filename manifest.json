@@ -1,6 +1,6 @@
 {
   "name": "rigvon-crm-agent",
-  "version": "1.21.16",
+  "version": "1.21.17",
   "repository": "https://github.com/Appleyancheng-art/rigvon-crm-agent",
   "setup": "AGENT_SETUP.md",
   "skill": {
@@ -43,7 +43,7 @@
     "skillVerifiedSeparately": true
   },
   "updatedAt": "2026-12-23",
-  "capabilityVersion": "1.15.9",
+  "capabilityVersion": "1.15.10",
   "onboarding": {
     "mode": "instructions-then-token",
     "tokenRequestAfter": "client-configuration-preflight",

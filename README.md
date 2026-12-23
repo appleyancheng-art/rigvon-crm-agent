@@ -1,6 +1,6 @@
 # 睿光 CRM · AI 助手接入包
 
-**业务系统** · Skill 1.21.16 · MCP 1.15.9 · 文档更新 2026-12-23
+**业务系统** · Skill 1.21.17 · MCP 1.15.10 · 文档更新 2026-12-23
 
 让获授权的 AI 助手连接睿光 CRM，按业务流程查客户、整理方案、制作报价和核对收款。**MCP 负责连接系统，Skill 说明每项业务该怎样处理。** 仓库只提供公开接入资料，不含 CRM 源码、客户数据或真实凭据。
 
@@ -30,4 +30,4 @@
 
 ## 最近一次功能更新
 
-2026-12-23 · 结算单每条服务费新增「参与优惠」开关（`adjustments[].includeInDiscount`，默认 `true` 兼容既有单据）。取消勾选或设为 `false` 时，该笔服务费不计入优惠基数，可实现仅对产品打折、服务费不打折；网页、列表、PDF/Excel 与 MCP `computedTotals` 全链路一致。[查看结算说明](rigvon-crm/references/workflows.md#结算单服务费参与优惠2026-12-23skill-12116--mcp-1159) · [历次版本记录](https://github.com/Appleyancheng-art/rigvon-crm-agent/blob/main/CHANGELOG.md)
+2026-12-23 · 结算单支持多档不同比例服务费（`adjustments[].applyScope` 区分 `ALL` / `ASSIGNED`，`items[].serviceFeeAdjustmentId` 与 `pricingGroups[].serviceFeeAdjustmentId` 可将设备或组合指定到不同比例的服务费档位，且各档独立支持 `includeInDiscount`），自动避免重复计费并兼容既有单据；PDF/Excel 明细与 MCP `computedTotals.serviceFeeBases` 全链路一致。[查看结算说明](rigvon-crm/references/workflows.md#结算单多档不同比例服务费2026-12-23skill-12117--mcp-11510) · [历次版本记录](https://github.com/Appleyancheng-art/rigvon-crm-agent/blob/main/CHANGELOG.md)

@@ -392,3 +392,11 @@ Excel 保留原有产品标价及折扣列。合同报价附件使用相同 PDF 
 - 设为 `false` 时，该笔服务费不计入优惠基数 `discountBase`，比例折扣与固定金额优惠均只作用在参与优惠的产品和其余 `includeInDiscount: true` 的服务费上，实现「只给产品打折、服务费不打折」。
 - `patchSettlementAction` 局部更新省略 `includeInDiscount` 时保留原值；示例：仅将某条服务费设为不参与优惠，传 `{"adjustments":[{"id":"<服务费ID>","includeInDiscount":false}]}`，随后读取 `crm_get_record` 核对 `computedTotals`。
 - 更新完整 Skill 并刷新 MCP 工具，用 `crm_capabilities` 核对 1.15.9，保留现有连接。
+
+## 结算单多档不同比例服务费（2026-12-23，Skill 1.21.17 / MCP 1.15.10）
+
+- 结算单支持对不同设备/品类分别配置不同服务费比例：
+  - `adjustments[].applyScope`：`"ALL"`（默认，适用所有勾选 `includeInServiceFee=true` 且未单独指派给其他档位的设备/组合，100% 兼容历史单据）或 `"ASSIGNED"`（仅对 `serviceFeeAdjustmentId` 指向本条 `id` 的设备/组合计费）。
+  - `items[].serviceFeeAdjustmentId` 与 `pricingGroups[].serviceFeeAdjustmentId`：指向同一结算单内某条 `kind="SERVICE_FEE"` 且 `mode="PERCENTAGE"` 的 `adjustments[].id`；设为 `null` 或省略则走默认 `ALL` 档位。组合内设备自动继承所属组合的服务费档位。
+- 单次新建并指派示例（`patchSettlementAction`）：先生成全局唯一 UUID `<newFeeId>`，在 `adjustments` 中新增 `{"id":"<newFeeId>","kind":"SERVICE_FEE","mode":"PERCENTAGE","label":"灯光安装服务费","rate":0.1,"amount":0,"applyScope":"ASSIGNED","includeInDiscount":true}`，同时在 `items` 中为对应灯具传入 `{"rowKey":"<已有rowKey>","serviceFeeAdjustmentId":"<newFeeId>"}`。未指派的其他计服务费设备自动继续按原有 `ALL` 默认服务费计费，不会重复收费。
+- 写入后通过 `crm_get_record` 核对 `computedTotals.serviceFeeBases`（各档计费基数）、`serviceFees`（各档金额）、`unassignedServiceBase`（未指派基数）与 `settlementTotal`。更新完整 Skill 并刷新 MCP 工具，用 `crm_capabilities` 核对 1.15.10，保留现有连接。
