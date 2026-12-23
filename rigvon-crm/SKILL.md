@@ -269,3 +269,10 @@ MCP 保持 1.15.0，无新增付费生图/翻译工具。AI 导出的文件名�
 - 本户图片在「方案编排 → 场景图片」中添加。Agent 先用 `uploadDesignAsset` 上传用户提供的图片到当前方案，取得该方案的素材 ID，再用 `saveDesign` 按当前修订完整保存。例如 `"sceneGallery":{"mode":"custom","slides":[{"assetId":"<本方案素材ID>","title":"客厅观影","description":"合上窗帘，保留过道照明。"}]}`。最多 12 张，名称限 40 字，说明限 180 字，两项都可填空字符串。不要引用其他方案的图片。切换模式时保留图片列表，删除或替换图片须核对用户意图。
 - 预算的每个分项在最后一页依次列出硬件价格、服务费、分类合计。CRM 根据参与计费的硬件金额分配整单服务费，固定费用没有可计费项时单列项目服务分类。总表和占比按含费分类金额显示，整单折扣和金额调整按原报价处理。不得再次加收服务费。
 - 更新完整 Skill 并刷新 MCP 工具，用 `crm_capabilities` 核对 1.15.8，保留现有连接。
+
+## 结算单服务费参与优惠（2026-12-23，Skill 1.21.16 / MCP 1.15.9）
+
+- 结算单每条服务费（`adjustments[]` 中 `kind="SERVICE_FEE"`）支持可选布尔字段 `includeInDiscount`（默认 `true`，兼容全部历史结算单）。
+- 当需要「仅对产品打折、服务费不打折」时，将对应服务费行的 `includeInDiscount` 设为 `false`；此时该笔服务费不计入 `discountBase`，折扣仅作用在勾选「参与优惠」的设备与仍设为 `includeInDiscount: true` 的服务费上。
+- `saveSettlementAction`、`patchSettlementAction`、`createSettlementAction` 均支持该字段；局部更新 `patchSettlementAction` 省略该字段时自动保留原值。写入后用 `crm_get_record` 核对 `computedTotals.discountBase`、`discountTotal` 与 `settlementTotal`。
+- 更新完整 Skill 并刷新 MCP 工具，用 `crm_capabilities` 核对 1.15.9，保留现有连接。
